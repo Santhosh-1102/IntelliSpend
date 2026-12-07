@@ -94,7 +94,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       </nav>
 
       {isDemo && (
-        <div className="mt-4 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3 text-xs text-violet-300">
+        <div className="mt-4 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3 text-xs text-violet-700 dark:text-violet-300">
           Interactive Demo Mode active. Connect backend or sign up anytime.
         </div>
       )}
@@ -102,7 +102,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
     {/* Main Content */}
     <div className="flex-1 flex flex-col min-w-0">
-      <header className="sticky top-0 z-20 border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#080c19]/90 backdrop-blur-md px-5 py-3 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-20 border-b border-slate-200 dark:border-white/10 bg-white/85 dark:bg-[#080c19]/90 backdrop-blur-md px-5 py-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 flex-1 max-w-md">
           <div className="lg:hidden">
             <BrandLogo compact />
@@ -125,9 +125,9 @@ export const AppShell: React.FC<AppShellProps> = ({
             type="button"
             onClick={() => onSelectTab('automations')}
             aria-label="Open notifications"
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 hover:bg-white/5"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5"
           >
-            <Bell className="h-4 w-4 text-slate-400" />
+            <Bell className="h-4 w-4 text-slate-600 dark:text-slate-400" />
             {unreadNotifications > 0 && (
               <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
                 {unreadNotifications}
@@ -139,7 +139,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle theme"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 hover:bg-white/5"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5"
           >
             {darkMode ? <Sun className="h-4 w-4 text-slate-300" /> : <Moon className="h-4 w-4 text-slate-700" />}
           </button>
@@ -156,14 +156,14 @@ export const AppShell: React.FC<AppShellProps> = ({
       </header>
 
       {/* Mobile Nav Strip */}
-      <div className="lg:hidden flex overflow-x-auto gap-1.5 px-4 py-2 border-b border-white/10">
+      <div className="lg:hidden flex overflow-x-auto gap-1.5 px-4 py-2 border-b border-slate-200 dark:border-white/10">
         {NAV_ITEMS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => onSelectTab(item.id)}
             className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium ${
-              activeTab === item.id ? 'brand-gradient-bg text-white' : 'bg-white/5 text-slate-300'
+              activeTab === item.id ? 'brand-gradient-bg text-white' : 'bg-slate-200/70 dark:bg-white/5 text-slate-700 dark:text-slate-300'
             }`}
           >
             {item.label}

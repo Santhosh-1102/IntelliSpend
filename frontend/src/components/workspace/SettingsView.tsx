@@ -38,42 +38,42 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         }}
         className="glass-card rounded-2xl p-6 space-y-4"
       >
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
           <Shield className="h-4 w-4" /> Authenticated as {user.email} ({user.role})
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="space-y-1 text-xs">
-            <span className="text-slate-400">Full Name</span>
+            <span className="text-slate-600 dark:text-slate-400">Full Name</span>
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
             />
           </label>
           <label className="space-y-1 text-xs">
-            <span className="text-slate-400">Monthly Income</span>
+            <span className="text-slate-600 dark:text-slate-400">Monthly Income</span>
             <input
               type="number"
               min={0}
               value={monthlyIncome}
               onChange={(e) => setMonthlyIncome(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
             />
           </label>
           <label className="space-y-1 text-xs">
-            <span className="text-slate-400">Currency</span>
+            <span className="text-slate-600 dark:text-slate-400">Currency</span>
             <input
               maxLength={3}
               value={currency}
               onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
             />
           </label>
         </div>
 
-        {savedMsg && <div className="text-xs text-emerald-400">{savedMsg}</div>}
+        {savedMsg && <div className="text-xs text-emerald-600 dark:text-emerald-400">{savedMsg}</div>}
 
         <div className="flex items-center justify-between pt-2">
           <button type="submit" className="brand-gradient-bg inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white">
@@ -82,7 +82,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-300"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-600 dark:text-rose-300"
           >
             <LogOut className="h-4 w-4" /> Sign Out
           </button>

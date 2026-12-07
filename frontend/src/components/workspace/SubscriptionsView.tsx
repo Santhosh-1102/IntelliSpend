@@ -20,7 +20,8 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Subscription Intelligence</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Estimated recurring spend: <span className="font-semibold text-white tabular-nums">{formatINR(totalMonthly)}/mo</span>
+            Estimated recurring spend:{' '}
+            <span className="font-semibold text-slate-900 dark:text-white tabular-nums">{formatINR(totalMonthly)}/mo</span>
           </p>
         </div>
         <button
@@ -38,18 +39,18 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
             <div className="flex items-center justify-between">
               <div className="text-base font-bold text-slate-900 dark:text-white">{sub.merchant}</div>
               {sub.priceIncreaseDetected && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-300">
                   <TrendingUp className="h-3 w-3" /> Price Hike
                 </span>
               )}
             </div>
-            <div className="text-2xl font-bold tabular-nums text-violet-300">{formatINR(sub.amount)}</div>
-            <div className="text-xs text-slate-400 flex items-center gap-1.5">
+            <div className="text-2xl font-bold tabular-nums text-violet-600 dark:text-violet-300">{formatINR(sub.amount)}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <CalendarClock className="h-3.5 w-3.5" />
               Renews {formatShortDate(sub.nextRenewalDate)} • Every {sub.billingCycleDays}d
             </div>
             {sub.previousAmount && sub.priceIncreaseDetected && (
-              <div className="text-xs text-amber-300">
+              <div className="text-xs text-amber-600 dark:text-amber-300">
                 Previous charge: {formatINR(sub.previousAmount)}
               </div>
             )}

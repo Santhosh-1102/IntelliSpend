@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeftRight, Landmark, Plus, Target } from 'lucide-react';
 import type { AccountItem, AccountType, SavingsGoal } from '../../types/finance';
 import { formatINR, formatShortDate } from '../../utils/format';
+import { CustomSelect } from '../CustomSelect';
 
 interface AccountsGoalsViewProps {
   accounts: AccountItem[];
@@ -42,13 +43,22 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
   const [accBalance, setAccBalance] = useState('');
   const [institution, setInstitution] = useState('');
 
-  const [fromId, setFromId] = useState<number>(accounts[0]?.id ?? 1);
-  const [toId, setToId] = useState<number>(accounts[1]?.id ?? accounts[0]?.id ?? 1);
+  const [fromId, setFromId] = useState<string>(accounts[0] ? String(accounts[0].id) : '');
+  const [toId, setToId] = useState<string>(accounts[1] ? String(accounts[1].id) : accounts[0] ? String(accounts[0].id) : '');
   const [transferAmount, setTransferAmount] = useState('');
 
   const [goalName, setGoalName] = useState('');
   const [goalTarget, setGoalTarget] = useState('');
   const [goalDate, setGoalDate] = useState('2027-06-01');
+
+  useEffect(() => {
+    if (accounts.length > 0 && !accounts.some((a) => String(a.id) === fromId)) {
+      setFromId(String(accounts[0].id));
+    }
+    if (accounts.length > 0 && !accounts.some((a) => String(a.id) === toId)) {
+      setToId(String(accounts[1]?.id ?? accounts[0].id));
+    }
+  }, [accounts, fromId, toId]);
 
   const netWorth = accounts.reduce((sum, a) => sum + Number(a.balance), 0);
 
@@ -58,29 +68,36 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Accounts &amp; Savings Goals</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Consolidated Net Worth: <span className="font-bold text-emerald-400 tabular-nums">{formatINR(netWorth)}</span>
+            Consolidated Net Worth:{' '}
+            <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatINR(netWorth)}</span>
           </p>
         </div>
       </div>
 
       {/* Account Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {accounts.map((acc) => (
-          <div key={acc.id} className="glass-card rounded-2xl p-5 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="rounded-lg bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">
-                {acc.accountType}
-              </span>
-              <Landmark className="h-4 w-4 text-slate-400" />
+      {accounts.length === 0 ? (
+        <div className="glass-card rounded-2xl p-6 text-center text-sm text-slate-600 dark:text-slate-300">
+          No financial accounts added yet. Use the &ldquo;Add Financial Account&rdquo; form below to add your first Savings, Salary, or Cash account.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {accounts.map((acc) => (
+            <div key={acc.id} className="glass-card rounded-2xl p-5 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="rounded-lg bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                  {acc.accountType}
+                </span>
+                <Landmark className="h-4 w-4 text-slate-400" />
+              </div>
+              <div className="text-base font-semibold text-slate-900 dark:text-white">{acc.name}</div>
+              <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                {formatINR(acc.balance)}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">{acc.institution || 'Personal Account'}</div>
             </div>
-            <div className="text-base font-semibold text-slate-900 dark:text-white">{acc.name}</div>
-            <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
-              {formatINR(acc.balance)}
-            </div>
-            <div className="text-xs text-slate-400">{acc.institution || 'Personal Account'}</div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Add Account & Transfer */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -101,7 +118,7 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
           className="glass-card rounded-2xl p-5 space-y-3"
         >
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Plus className="h-4 w-4 text-violet-400" /> Add Financial Account
+            <Plus className="h-4 w-4 text-violet-500" /> Add Financial Account
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -109,31 +126,32 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
               value={accName}
               onChange={(e) => setAccName(e.target.value)}
               placeholder="Account Name"
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
+              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
             />
-            <select
+            <CustomSelect
+              ariaLabel="Account Type"
               value={accType}
-              onChange={(e) => setAccType(e.target.value as AccountType)}
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0f1526] px-3 py-2 text-sm text-slate-900 dark:text-white"
-            >
-              <option value="SAVINGS">Savings</option>
-              <option value="SALARY">Salary</option>
-              <option value="CASH">Cash Wallet</option>
-              <option value="CREDIT_CARD">Credit Card</option>
-              <option value="INVESTMENT">Investment</option>
-            </select>
+              onChange={(v) => setAccType(v as AccountType)}
+              options={[
+                { value: 'SAVINGS', label: 'Savings' },
+                { value: 'SALARY', label: 'Salary' },
+                { value: 'CASH', label: 'Cash Wallet' },
+                { value: 'CREDIT_CARD', label: 'Credit Card' },
+                { value: 'INVESTMENT', label: 'Investment' },
+              ]}
+            />
             <input
               type="number"
               value={accBalance}
               onChange={(e) => setAccBalance(e.target.value)}
               placeholder="Initial Balance (INR)"
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
+              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
             />
             <input
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="Bank / Institution"
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
+              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
             />
           </div>
           <button type="submit" className="brand-gradient-bg rounded-xl px-4 py-2 text-sm font-semibold text-white">
@@ -144,10 +162,10 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!transferAmount || Number(transferAmount) <= 0) return;
+            if (accounts.length < 2 || !transferAmount || Number(transferAmount) <= 0) return;
             await onTransfer({
-              fromAccountId: fromId,
-              toAccountId: toId,
+              fromAccountId: Number(fromId),
+              toAccountId: Number(toId),
               amount: Number(transferAmount),
               description: 'Account transfer',
             });
@@ -156,31 +174,23 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
           className="glass-card rounded-2xl p-5 space-y-3"
         >
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <ArrowLeftRight className="h-4 w-4 text-sky-400" /> Atomic Account Transfer
+            <ArrowLeftRight className="h-4 w-4 text-sky-500" /> Atomic Account Transfer
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select
+            <CustomSelect
+              ariaLabel="Source Account"
               value={fromId}
-              onChange={(e) => setFromId(Number(e.target.value))}
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0f1526] px-3 py-2 text-sm text-slate-900 dark:text-white"
-            >
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  From: {a.name}
-                </option>
-              ))}
-            </select>
-            <select
+              onChange={setFromId}
+              placeholder="From account"
+              options={accounts.map((a) => ({ value: String(a.id), label: `From: ${a.name}` }))}
+            />
+            <CustomSelect
+              ariaLabel="Destination Account"
               value={toId}
-              onChange={(e) => setToId(Number(e.target.value))}
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#0f1526] px-3 py-2 text-sm text-slate-900 dark:text-white"
-            >
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  To: {a.name}
-                </option>
-              ))}
-            </select>
+              onChange={setToId}
+              placeholder="To account"
+              options={accounts.map((a) => ({ value: String(a.id), label: `To: ${a.name}` }))}
+            />
             <input
               type="number"
               min="0.01"
@@ -189,10 +199,14 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
               value={transferAmount}
               onChange={(e) => setTransferAmount(e.target.value)}
               placeholder="Amount (INR)"
-              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white"
+              className="rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-violet-500 focus:outline-none"
             />
           </div>
-          <button type="submit" className="brand-gradient-bg rounded-xl px-4 py-2 text-sm font-semibold text-white">
+          <button
+            type="submit"
+            disabled={accounts.length < 2}
+            className="brand-gradient-bg rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
             Transfer Funds
           </button>
         </form>
@@ -202,7 +216,7 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
       <div className="glass-card rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <Target className="h-4 w-4 text-emerald-400" /> Savings Goals
+            <Target className="h-4 w-4 text-emerald-500" /> Savings Goals
           </h2>
           <form
             onSubmit={async (e) => {
@@ -250,16 +264,16 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {goals.map((g) => (
-            <div key={g.id} className="rounded-xl border border-slate-200/80 dark:border-white/10 p-4 space-y-2.5">
+            <div key={g.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="font-semibold text-slate-900 dark:text-white">{g.name}</div>
-                <span className="text-xs text-slate-400">Target {formatShortDate(g.targetDate)}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Target {formatShortDate(g.targetDate)}</span>
               </div>
               <div className="flex items-baseline justify-between text-xs">
-                <span className="tabular-nums text-emerald-400 font-semibold">
+                <span className="tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">
                   {formatINR(g.currentAmount)} saved
                 </span>
-                <span className="tabular-nums text-slate-400">of {formatINR(g.targetAmount)}</span>
+                <span className="tabular-nums text-slate-500 dark:text-slate-400">of {formatINR(g.targetAmount)}</span>
               </div>
               <div className="h-2.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
                 <div
@@ -268,11 +282,11 @@ export const AccountsGoalsView: React.FC<AccountsGoalsViewProps> = ({
                 />
               </div>
               <div className="flex items-center justify-between pt-1">
-                <span className="text-xs text-slate-400">{Number(g.progressPercent).toFixed(1)}% complete</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{Number(g.progressPercent).toFixed(1)}% complete</span>
                 <button
                   type="button"
                   onClick={() => onContributeGoal(g.id, 5000)}
-                  className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20"
+                  className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
                 >
                   + ₹5,000
                 </button>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, PiggyBank, TrendingUp, Wallet, AlertTriangle } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Landmark, PiggyBank, TrendingUp, Wallet, AlertTriangle } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -17,6 +17,7 @@ import { formatINR, formatShortDate } from '../../utils/format';
 
 interface OverviewViewProps {
   userName: string;
+  accountsCount: number;
   analytics: AnalyticsOverview;
   transactions: TransactionItem[];
   budgets: BudgetStatus[];
@@ -28,6 +29,7 @@ const DONUT_COLORS = ['#a855f7', '#ec4899', '#38bdf8', '#22c55e', '#f59e0b'];
 
 export const OverviewView: React.FC<OverviewViewProps> = ({
   userName,
+  accountsCount,
   analytics,
   transactions,
   budgets,
@@ -94,6 +96,31 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           Ask AI Copilot
         </button>
       </div>
+
+      {accountsCount === 0 && (
+        <div className="glass-card rounded-2xl border-violet-500/40 bg-violet-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl brand-gradient-bg text-white shadow-glow">
+              <Landmark className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Complete Your Setup: Add Your First Account Details
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                Add a Savings, Salary, Cash Wallet, or Credit Card account first so IntelliSpend AI can track balances, record transactions, and generate insights.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('accounts')}
+            className="brand-gradient-bg shrink-0 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-95 transition"
+          >
+            Add Account Details →
+          </button>
+        </div>
+      )}
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

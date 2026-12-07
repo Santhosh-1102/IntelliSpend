@@ -182,6 +182,7 @@ export const App: React.FC = () => {
         {activeTab === 'overview' && (
           <OverviewView
             userName={user.name}
+            accountsCount={accounts.length}
             analytics={analytics}
             transactions={transactions}
             budgets={budgets}
@@ -194,6 +195,7 @@ export const App: React.FC = () => {
           <TransactionsView
             accounts={accounts}
             transactions={transactions}
+            onGoToAccounts={() => setActiveTab('accounts')}
             onCreateTransaction={async (payload) => {
               if (isDemo || !token) {
                 const acc = accounts.find((a) => a.id === payload.accountId) ?? accounts[0];

@@ -67,16 +67,16 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
       {recommendations && (
         <div className="glass-card rounded-2xl p-5 border-violet-500/30 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-violet-300">
+            <h2 className="text-sm font-semibold text-violet-700 dark:text-violet-300">
               AI Suggested Monthly Allocation (Recommended Savings: {formatINR(recommendations.recommendedSavings)})
             </h2>
           </div>
-          <p className="text-xs text-slate-400">{recommendations.advisoryNote}</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">{recommendations.advisoryNote}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {recommendations.allocations.map((a) => (
-              <div key={a.category} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <div className="text-xs text-slate-400">{a.category}</div>
-                <div className="text-base font-bold tabular-nums text-white mt-0.5">
+              <div key={a.category} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-3">
+                <div className="text-xs text-slate-500 dark:text-slate-400">{a.category}</div>
+                <div className="text-base font-bold tabular-nums text-slate-900 dark:text-white mt-0.5">
                   {formatINR(a.suggestedAmount)}
                 </div>
                 <button
@@ -90,7 +90,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                       description: 'Adopted from AI recommendation',
                     })
                   }
-                  className="mt-2 text-[11px] font-semibold text-sky-400 hover:underline"
+                  className="mt-2 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline"
                 >
                   Apply Budget →
                 </button>
