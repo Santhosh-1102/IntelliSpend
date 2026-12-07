@@ -39,6 +39,11 @@ npm test
 npm run build
 ```
 
+## Security & Database Migrations
+
+- **Required `JWT_SECRET`**: No weak fallback secret is embedded in `application.yml`. Services fail fast on startup if `JWT_SECRET` is unset or shorter than 32 bytes.
+- **Schema Migrations (Flyway)**: `auth-user-service`, `finance-core-service`, and `ai-intelligence-service` manage schemas via `db/migration/V1__init_schema.sql` with `spring.jpa.hibernate.ddl-auto=validate`.
+
 ## Running with Docker Compose
 
 1. Copy `.env.example` to `.env` and fill in strong values for `POSTGRES_PASSWORD` and `JWT_SECRET` (and optionally `GEMINI_API_KEY`):

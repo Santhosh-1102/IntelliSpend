@@ -42,8 +42,10 @@ class JwtTokenProviderTest {
     }
 
     @Test
-    void blankSecretThrows() {
+    void blankOrShortSecretThrows() {
         assertThatThrownBy(() -> new JwtTokenProvider("  ", 3_600_000L))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new JwtTokenProvider("too-short-secret", 3_600_000L))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

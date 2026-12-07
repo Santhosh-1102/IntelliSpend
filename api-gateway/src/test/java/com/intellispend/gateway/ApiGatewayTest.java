@@ -50,6 +50,26 @@ class ApiGatewayTest {
                 os.write(bytes);
             }
         });
+        downstreamServer.createContext("/api/v1/auth/login", exchange -> {
+            String corrHeader = exchange.getRequestHeaders().getFirst("X-Correlation-Id");
+            String body = "{\"publicRoute\":true,\"correlationPresent\":" + (corrHeader != null) + "}";
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        downstreamServer.createContext("/api/v1/ai/copilot/chat", exchange -> {
+            String userIdHeader = exchange.getRequestHeaders().getFirst("X-User-Id");
+            String body = "{\"aiRoutedUserId\":\"" + userIdHeader + "\"}";
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
         downstreamServer.start();
     }
 
@@ -62,7 +82,9 @@ class ApiGatewayTest {
 
     @DynamicPropertySource
     static void overrideRoute(DynamicPropertyRegistry registry) {
+        registry.add("AUTH_SERVICE_URL", () -> "http://localhost:" + downstreamPort);
         registry.add("FINANCE_SERVICE_URL", () -> "http://localhost:" + downstreamPort);
+        registry.add("AI_SERVICE_URL", () -> "http://localhost:" + downstreamPort);
     }
 
     @Test
@@ -98,5 +120,27 @@ class ApiGatewayTest {
                     assertThat(body).contains("\"forwardedUserId\":\"777\"");
                     assertThat(body).contains("\"correlationPresent\":true");
                 });
+    }
+
+    @Test
+    void allowsPublicAuthRouteWithoutTokenAndRoutesAiPathWithJwt() {
+        webTestClient.get()
+                .uri("/api/v1/auth/login")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class)
+                .value(body -> {
+                    assertThat(body).contains("\"publicRoute\":true");
+                    assertThat(body).contains("\"correlationPresent\":true");
+                });
+
+        String token = jwtTokenProvider.generateToken(888L, "ai@intellispend.ai", List.of("ROLE_USER"));
+        webTestClient.get()
+                .uri("/api/v1/ai/copilot/chat")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class)
+                .value(body -> assertThat(body).contains("\"aiRoutedUserId\":\"888\""));
     }
 }

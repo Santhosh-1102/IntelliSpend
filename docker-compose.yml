@@ -20,6 +20,11 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   kafka:
     image: apache/kafka:3.8.0
@@ -36,12 +41,23 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
     ports:
       - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 20s
 
   ml-intelligence-service:
     build:
       context: ./ml-intelligence-service
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   auth-user-service:
     build:
@@ -55,7 +71,8 @@ services:
       AUTH_DB_USERNAME: ${POSTGRES_USER:-intellispend}
       AUTH_DB_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
-      JPA_DDL_AUTO: update
+      JPA_DDL_AUTO: validate
+      FLYWAY_ENABLED: "true"
     ports:
       - "8081:8081"
 
@@ -66,6 +83,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      kafka:
+        condition: service_healthy
     environment:
       FINANCE_DB_URL: jdbc:postgresql://postgres:5432/intellispend_finance
       FINANCE_DB_USERNAME: ${POSTGRES_USER:-intellispend}
@@ -73,7 +92,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       KAFKA_ENABLED: "true"
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      JPA_DDL_AUTO: update
+      JPA_DDL_AUTO: validate
+      FLYWAY_ENABLED: "true"
     ports:
       - "8082:8082"
 
@@ -84,8 +104,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      kafka:
+        condition: service_healthy
       ml-intelligence-service:
-        condition: service_started
+        condition: service_healthy
     environment:
       AI_DB_URL: jdbc:postgresql://postgres:5432/intellispend_ai
       AI_DB_USERNAME: ${POSTGRES_USER:-intellispend}
@@ -95,7 +117,8 @@ services:
       ML_SERVICE_URL: http://ml-intelligence-service:8000
       KAFKA_ENABLED: "true"
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      JPA_DDL_AUTO: update
+      JPA_DDL_AUTO: validate
+      FLYWAY_ENABLED: "true"
     ports:
       - "8083:8083"
 

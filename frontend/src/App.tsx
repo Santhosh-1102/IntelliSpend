@@ -1,18 +1,41 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from './api/client';
 import { AuthModal } from './components/AuthModal';
 import { LandingPage } from './components/LandingPage';
-import { AccountsGoalsView } from './components/workspace/AccountsGoalsView';
-import { AnalyticsView } from './components/workspace/AnalyticsView';
 import { AppShell, type WorkspaceTab } from './components/workspace/AppShell';
-import { AutomationsView } from './components/workspace/AutomationsView';
-import { BudgetsView } from './components/workspace/BudgetsView';
-import { CopilotRagView } from './components/workspace/CopilotRagView';
-import { OverviewView } from './components/workspace/OverviewView';
-import { PredictionsSimulatorView } from './components/workspace/PredictionsSimulatorView';
-import { SettingsView } from './components/workspace/SettingsView';
-import { SubscriptionsView } from './components/workspace/SubscriptionsView';
-import { TransactionsView } from './components/workspace/TransactionsView';
+
+const AccountsGoalsView = lazy(() =>
+  import('./components/workspace/AccountsGoalsView').then((m) => ({ default: m.AccountsGoalsView }))
+);
+const AnalyticsView = lazy(() =>
+  import('./components/workspace/AnalyticsView').then((m) => ({ default: m.AnalyticsView }))
+);
+const AutomationsView = lazy(() =>
+  import('./components/workspace/AutomationsView').then((m) => ({ default: m.AutomationsView }))
+);
+const BudgetsView = lazy(() =>
+  import('./components/workspace/BudgetsView').then((m) => ({ default: m.BudgetsView }))
+);
+const CopilotRagView = lazy(() =>
+  import('./components/workspace/CopilotRagView').then((m) => ({ default: m.CopilotRagView }))
+);
+const OverviewView = lazy(() =>
+  import('./components/workspace/OverviewView').then((m) => ({ default: m.OverviewView }))
+);
+const PredictionsSimulatorView = lazy(() =>
+  import('./components/workspace/PredictionsSimulatorView').then((m) => ({
+    default: m.PredictionsSimulatorView,
+  }))
+);
+const SettingsView = lazy(() =>
+  import('./components/workspace/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const SubscriptionsView = lazy(() =>
+  import('./components/workspace/SubscriptionsView').then((m) => ({ default: m.SubscriptionsView }))
+);
+const TransactionsView = lazy(() =>
+  import('./components/workspace/TransactionsView').then((m) => ({ default: m.TransactionsView }))
+);
 import {
   DEMO_ACCOUNTS,
   DEMO_ANALYTICS,
@@ -179,6 +202,13 @@ export const App: React.FC = () => {
         onToggleTheme={() => setDarkMode((d) => !d)}
         onReturnHome={handleLogout}
       >
+        <Suspense
+          fallback={
+            <div className="glass-card rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              Loading workspace module...
+            </div>
+          }
+        >
         {activeTab === 'overview' && (
           <OverviewView
             userName={user.name}
@@ -662,6 +692,7 @@ export const App: React.FC = () => {
             onLogout={handleLogout}
           />
         )}
+        </Suspense>
       </AppShell>
     </>
   );

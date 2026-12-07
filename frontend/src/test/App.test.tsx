@@ -5,7 +5,7 @@ import { OverviewView } from '../components/workspace/OverviewView';
 import { DEMO_ANALYTICS } from '../data/demoData';
 
 describe('IntelliSpend AI Frontend', () => {
-  it('renders landing hero matching design mockup and opens interactive demo workspace', () => {
+  it('renders landing hero matching design mockup and opens interactive demo workspace', async () => {
     render(<App />);
 
     expect(screen.getByText(/Smarter Money\./i)).toBeInTheDocument();
@@ -13,8 +13,8 @@ describe('IntelliSpend AI Frontend', () => {
     expect(screen.getByText(/₹2,45,000/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Watch Demo/i }));
-    expect(screen.getByText(/Welcome back, Santhosh/i)).toBeInTheDocument();
-    expect(screen.getByText(/Your Spending Trend/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Welcome back, Santhosh/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Your Spending Trend/i)).toBeInTheDocument();
   });
 
   it('suggests adding account details on overview when user has zero accounts', () => {
@@ -39,9 +39,12 @@ describe('IntelliSpend AI Frontend', () => {
   it('extracts NLP transaction fields and uses custom dropdown inside Transactions tab', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Watch Demo/i }));
+    await screen.findByText(/Welcome back, Santhosh/i);
+
     fireEvent.click(screen.getAllByRole('button', { name: /^Transactions$/i })[0]);
 
-    fireEvent.click(screen.getByRole('button', { name: /Select Transaction Type/i }));
+    const typeDropdown = await screen.findByRole('button', { name: /Select Transaction Type/i });
+    fireEvent.click(typeDropdown);
     fireEvent.click(screen.getByRole('option', { name: 'Income' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Extract Fields/i }));
