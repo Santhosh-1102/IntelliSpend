@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:intellispend_ai_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+
+app:
+  jwt:
+    secret: test-jwt-secret-key-for-intellispend-ai-service-2026
+    expiration-ms: 3600000
+  kafka:
+    enabled: false
+  gemini:
+    api-key: ""
+    model: gemini-2.0-flash
+    base-url: https://generativelanguage.googleapis.com/v1beta
+  ml-service:
+    base-url: http://localhost:8000

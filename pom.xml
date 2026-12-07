@@ -22,6 +22,7 @@
         <module>intellispend-common</module>
         <module>auth-user-service</module>
         <module>finance-core-service</module>
+        <module>ai-intelligence-service</module>
     </modules>
 
     <properties>
