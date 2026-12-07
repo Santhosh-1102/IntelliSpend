@@ -8,6 +8,7 @@ IntelliSpend AI is a microservices-based personal finance intelligence backend c
 
 | Service | Port | Tech Stack | Responsibility |
 | --- | --- | --- | --- |
+| `frontend` | `3000` (Docker) / `5173` (dev) | React 18, TypeScript, Tailwind CSS, Recharts | Dark-glass landing page, auth modal, dashboard, NLP/CSV/PDF extraction, What-If simulator, Copilot & RAG UI |
 | `api-gateway` | `8080` | Spring Cloud Gateway (WebFlux) | Unified routing, CORS, JWT pre-validation, `X-User-Id` & `X-Correlation-Id` propagation |
 | `auth-user-service` | `8081` | Spring Boot, Security, BCrypt, JJWT, JPA | Registration, JWT login, RBAC (`ROLE_USER`, `ROLE_ADMIN`), profile & password management |
 | `finance-core-service` | `8082` | Spring Boot, JPA, Kafka Producer | Multi-account management, atomic transfers, transactions CRUD/search, budgets & AI allocation suggestions, savings goals, subscription/price-hike detection, analytics, What-If simulator |
@@ -28,6 +29,14 @@ Python ML service:
 ```powershell
 cd ml-intelligence-service
 .\.venv\Scripts\python.exe -m pytest -v
+```
+
+Frontend (Vitest + TypeScript + Vite build):
+
+```powershell
+cd frontend
+npm test
+npm run build
 ```
 
 ## Running with Docker Compose
