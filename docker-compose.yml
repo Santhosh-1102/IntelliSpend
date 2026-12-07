@@ -1,0 +1,122 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-intellispend}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-intellispend}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    ports:
+      - "9092:9092"
+
+  ml-intelligence-service:
+    build:
+      context: ./ml-intelligence-service
+    ports:
+      - "8000:8000"
+
+  auth-user-service:
+    build:
+      context: .
+      dockerfile: auth-user-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AUTH_DB_URL: jdbc:postgresql://postgres:5432/intellispend_auth
+      AUTH_DB_USERNAME: ${POSTGRES_USER:-intellispend}
+      AUTH_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JPA_DDL_AUTO: update
+    ports:
+      - "8081:8081"
+
+  finance-core-service:
+    build:
+      context: .
+      dockerfile: finance-core-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FINANCE_DB_URL: jdbc:postgresql://postgres:5432/intellispend_finance
+      FINANCE_DB_USERNAME: ${POSTGRES_USER:-intellispend}
+      FINANCE_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JPA_DDL_AUTO: update
+    ports:
+      - "8082:8082"
+
+  ai-intelligence-service:
+    build:
+      context: .
+      dockerfile: ai-intelligence-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-intelligence-service:
+        condition: service_started
+    environment:
+      AI_DB_URL: jdbc:postgresql://postgres:5432/intellispend_ai
+      AI_DB_USERNAME: ${POSTGRES_USER:-intellispend}
+      AI_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ML_SERVICE_URL: http://ml-intelligence-service:8000
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JPA_DDL_AUTO: update
+    ports:
+      - "8083:8083"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    depends_on:
+      - auth-user-service
+      - finance-core-service
+      - ai-intelligence-service
+      - ml-intelligence-service
+    environment:
+      AUTH_SERVICE_URL: http://auth-user-service:8081
+      FINANCE_SERVICE_URL: http://finance-core-service:8082
+      AI_SERVICE_URL: http://ai-intelligence-service:8083
+      ML_SERVICE_URL: http://ml-intelligence-service:8000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pg_data:

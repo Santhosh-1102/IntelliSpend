@@ -23,6 +23,7 @@
         <module>auth-user-service</module>
         <module>finance-core-service</module>
         <module>ai-intelligence-service</module>
+        <module>api-gateway</module>
     </modules>
 
     <properties>

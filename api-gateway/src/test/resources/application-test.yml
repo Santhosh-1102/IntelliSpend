@@ -1,0 +1,4 @@
+app:
+  jwt:
+    secret: test-jwt-secret-key-for-intellispend-gateway-2026-min32
+    expiration-ms: 3600000
