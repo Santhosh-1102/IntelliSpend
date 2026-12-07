@@ -1,0 +1,33 @@
+server:
+  port: ${AUTH_SERVICE_PORT:8081}
+
+spring:
+  application:
+    name: auth-user-service
+  datasource:
+    url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5432/intellispend_auth}
+    username: ${AUTH_DB_USERNAME:intellispend}
+    password: ${AUTH_DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
+    open-in-view: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:intellispend-dev-secret-change-in-production-min-32-chars}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
